@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172b4d">
+<title>Kilometerregistratie</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="mark">KM</div><div><b>Kilometerregistratie</b><small>Persoonlijk reisoverzicht</small></div></div>
+  <div class="account"><span id="cloudStatus" class="status">Lokaal opgeslagen</span><button id="connectBtn" class="btn light">Koppel Google Drive</button></div>
+</header>
+<main class="shell">
+<nav class="tabs">
+  <button class="tab active" data-view="dashboard">Dashboard</button>
+  <button class="tab" data-view="registratie">Registratie</button>
+  <button class="tab" data-view="locaties">Locaties</button>
+  <button class="tab" data-view="instellingen">Instellingen</button>
+</nav>
+<section id="view-dashboard" class="view">
+  <div class="heading"><div><p class="eyebrow">OVERZICHT</p><h1>Dashboard</h1><p class="muted">Je kilometerregistratie in één overzicht.</p></div><label class="year">Jaar <select id="year"></select></label></div>
+  <div class="stats">
+    <article><span>Woon-werkkilometers</span><strong id="commuteKm">0 km</strong><small id="commuteDays">0 reisdagen</small></article>
+    <article><span>Zakelijke kilometers</span><strong id="businessKm">0 km</strong><small id="businessTrips">0 ritten</small></article>
+    <article><span>Thuiswerkdagen</span><strong id="homeDays">0</strong><small>Geregistreerde dagen</small></article>
+    <article class="highlight"><span>Vergoeding na maximum</span><strong id="netPay">€ 0,00</strong><small id="grossPay">Bruto: € 0,00</small></article>
+  </div>
+  <div class="panel"><div class="panelhead"><div><h2>Maandoverzicht</h2><p class="muted">Kilometers en vergoeding per maand.</p></div></div>
+  <div class="tablewrap"><table><thead><tr><th>Maand</th><th>Woon-werk</th><th>Zakelijk</th><th>Thuiswerk</th><th>Vergoeding</th></tr></thead><tbody id="monthRows"></tbody></table></div></div>
+  <p class="note">Vergoedingen zijn indicatief en gebaseerd op de ingestelde tarieven en maxima. Controleer de toepasselijke werkgeversregeling.</p>
+</section>
+<section id="view-registratie" class="view hidden">
+  <div class="heading"><div><p class="eyebrow">DAGELIJKSE INVOER</p><h1>Registratie</h1><p class="muted">Voeg ritten en thuiswerkdagen toe.</p></div></div>
+  <div class="columns">
+    <form id="tripForm" class="panel">
+      <h2>Nieuwe rit</h2>
+      <label>Datum<input id="tripDate" type="date" required></label>
+      <label>Soort rit<select id="tripType"><option value="commute">Woon-werk</option><option value="business">Zakelijk</option></select></label>
+      <label>Van<select id="tripFrom" required></select></label>
+      <label>Naar<select id="tripTo" required></select></label>
+      <label>Afstand enkele reis (km)<input id="distance" type="number" min=".01" step=".01" required placeholder="Bijv. 39,77"></label>
+      <label>Richting<select id="direction"><option value="return">Retour</option><option value="oneway">Enkele reis</option></select></label>
+      <label>Toelichting (optioneel)<input id="tripNote" maxlength="250"></label>
+      <button class="btn primary">Rit opslaan</button>
+      <p class="note">De afstand wordt als momentopname bij de rit bewaard. Automatische Routenet-berekening volgt in een volgende stap.</p>
+    </form>
+    <div class="stack">
+      <form id="homeForm" class="panel"><h2>Thuiswerkdag</h2><label>Datum<input id="homeDate" type="date" required></label><label>Toelichting (optioneel)<input id="homeNote" maxlength="250"></label><button class="btn primary">Thuiswerkdag opslaan</button></form>
+      <div class="panel"><h2>Recente registraties</h2><div id="recent"></div></div>
+    </div>
+  </div>
+</section>
+<section id="view-locaties" class="view hidden">
+  <div class="heading"><div><p class="eyebrow">ADRESSENBEHEER</p><h1>Locaties</h1><p class="muted">Beheer veelgebruikte vertrek- en bestemmingsadressen.</p></div></div>
+  <div class="columns">
+    <form id="locationForm" class="panel"><h2>Locatie toevoegen</h2><label>Naam<input id="locName" required maxlength="80" placeholder="Bijv. Thuis"></label><label>Adres<input id="locAddress" required maxlength="180" placeholder="Straat, huisnummer, postcode en plaats"></label><button class="btn primary">Locatie toevoegen</button></form>
+    <div class="panel"><h2>Opgeslagen locaties</h2><div id="locations"></div></div>
+  </div>
+  <div class="panel reference"><b>Werkgeversreferentie RAET-Visma</b><p>Floralaan 214, Hardenberg → Steinfurtstraat 2, Zwolle: <b>39,77 km enkele reis</b> (00:31:27). Dit is de opgegeven referentiewaarde, geen Routenet-resultaat.</p></div>
+</section>
+<section id="view-instellingen" class="view hidden">
+  <div class="heading"><div><p class="eyebrow">PERSOONLIJKE CONFIGURATIE</p><h1>Instellingen</h1><p class="muted">Vergoedingen en gegevensbeheer.</p></div></div>
+  <div class="columns">
+    <form id="settingsForm" class="panel"><h2>Vergoedingsinstellingen</h2>
+      <label>Woon-werkvergoeding per km (€)<input id="commuteRate" type="number" min="0" step=".001" required></label>
+      <label>Zakelijke vergoeding per km (€)<input id="businessRate" type="number" min="0" step=".001" required></label>
+      <label>Maximale woon-werkvergoeding per maand (€)<input id="monthlyCap" type="number" min="0" step=".01" required></label>
+      <label>Maximaal te vergoeden woon-werkkilometers per maand (optioneel)<input id="monthlyKmCap" type="number" min="0" step="1" placeholder="Geen limiet"></label>
+      <button class="btn primary">Instellingen opslaan</button>
+    </form>
+    <div class="panel"><h2>Gegevensbeheer</h2><p class="muted">Exporteer regelmatig een reservekopie.</p><button id="export" class="btn light wide">Exporteer back-up (JSON)</button><label class="btn light wide file">Importeer back-up (JSON)<input id="import" type="file" accept=".json,application/json" hidden></label><button id="clear" class="btn danger wide">Wis lokale gegevens</button><p class="note">Dit wist alleen de browserkopie; het verwijdert niet je Drive-kopie.</p></div>
+  </div>
+  <div class="panel security"><h2>Google Drive-koppeling</h2><p class="muted">De app gebruikt de afgeschermde Drive-appdatamap. De OAuth-client-ID is een publieke identificatie. Deel nooit een toegangstoken of Routenet API-sleutel.</p><label>Google OAuth-client-ID<input id="clientId" placeholder="Vul hier je OAuth 2.0-client-ID in"></label><button id="saveClient" class="btn light">Client-ID opslaan</button><p class="note">De koppeling wordt actief na configuratie van Google Cloud. Zie README voor de stappen.</p></div>
+</section>
+<footer>Persoonlijke kilometerregistratie · gegevens lokaal opgeslagen zolang Drive niet is gekoppeld</footer>
+</main><div id="toast" class="toast" role="status"></div><script src="app.js"></script>
+</body></html>
